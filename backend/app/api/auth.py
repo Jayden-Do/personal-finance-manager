@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Response, Depends, status
 from app.schemas.user import UserCreate, UserResponse
-from app.schemas.auth import TokenResponse
+from app.schemas.auth import LoginRequest
 from app.services.auth import AuthService
 from app.dependencies.auth import get_auth_service
-from fastapi.security import OAuth2PasswordRequestForm
+from app.core.config import settings
 
 
 router = APIRouter(
@@ -26,20 +26,35 @@ def register(
     )
 
 
-@router.post(
-    "/login",
-    response_model=TokenResponse,
-)
+@router.post("/login")
 def login(
-    form_data: OAuth2PasswordRequestForm = Depends(),
+    login_data: LoginRequest,
+    response: Response,
     service: AuthService = Depends(get_auth_service),
 ):
     access_token = service.login(
-        username=form_data.username,
-        password=form_data.password,
+        username=login_data.username,
+        password=login_data.password,
     )
 
-    return TokenResponse(
-        access_token=access_token,
-        token_type="bearer",
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="lax",
+        max_age=settings.jwt_access_token_expire_days * 24 * 60 * 60,
+        path="/",
     )
+
+    return {"message": "Login successful"}
+
+
+@router.post("/logout")
+def logout(response: Response):
+    response.delete_cookie(
+        key="access_token",
+        path="/",
+    )
+
+    return {"message": "Logout successful"}
