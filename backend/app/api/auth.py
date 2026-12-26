@@ -3,6 +3,7 @@ from app.schemas.user import UserCreate, UserResponse
 from app.schemas.auth import LoginRequest
 from app.services.auth import AuthService
 from app.dependencies.auth import get_auth_service
+from backend.app.core.config import settings
 
 
 router = APIRouter(
@@ -40,9 +41,9 @@ def login(
         key="access_token",
         value=access_token,
         httponly=True,
-        secure=False,  # True in production (HTTPS)
+        secure=settings.cookie_secure,
         samesite="lax",
-        max_age=60 * 60 * 24 * 2,
+        max_age=settings.jwt_access_token_expire_days * 24 * 60 * 60,
         path="/",
     )
 

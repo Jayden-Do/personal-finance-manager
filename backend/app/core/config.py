@@ -14,5 +14,7 @@ class Settings:
         os.getenv("JWT_ACCESS_TOKEN_EXPIRE_DAYS", "2")
     )
 
+    cookie_secure: bool = os.getenv("COOKIE_SECURE", "false").lower() == "true"
+
 
 settings = Settings()
