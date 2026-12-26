@@ -3,7 +3,7 @@ from app.schemas.user import UserCreate, UserResponse
 from app.schemas.auth import LoginRequest
 from app.services.auth import AuthService
 from app.dependencies.auth import get_auth_service
-from backend.app.core.config import settings
+from app.core.config import settings
 
 
 router = APIRouter(
